@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeetFlow layout overflow check</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        color: #25231f;
+        background: #f7f5f0;
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      pre {
+        max-width: 100%;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      iframe {
+        position: fixed;
+        width: 320px;
+        height: 900px;
+        left: -10000px;
+        top: 0;
+        border: 0;
+      }
+
+      .pass {
+        color: #2f6b3a;
+      }
+
+      .fail {
+        color: #a3321f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Responsive layout overflow check</h1>
+      <p>This dev-only check loads the current workspace data and tests each route at 320, 768, and 1280 CSS pixels.</p>
+      <button id="run-check" type="button">Run layout check</button>
+      <p id="status" role="status" aria-live="polite">Ready</p>
+      <pre id="results"></pre>
+    </main>
+    <iframe id="app-frame" title="MeetFlow route under test"></iframe>
+    <script type="module">
+      const widths = [320, 768, 1280]
+      const frame = document.querySelector('#app-frame')
+      const status = document.querySelector('#status')
+      const results = document.querySelector('#results')
+      const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+      async function loadRoute(path) {
+        await new Promise((resolve) => {
+          frame.addEventListener('load', resolve, { once: true })
+          frame.src = path
+        })
+        await wait(800)
+      }
+
+      function inspect(route, width, state) {
+        const view = frame.contentWindow
+        const doc = frame.contentDocument
+        const viewportWidth = view.innerWidth
+        const clientWidth = doc.documentElement.clientWidth
+        const ignored = (element) => (
+          element.closest('.sr-only')
+          || element.closest('.responsive-table thead')
+          || element.closest('[aria-hidden="true"]')
+          || element.tagName === 'SVG'
+          || element.tagName === 'PATH'
+        )
+        const elements = [...doc.querySelectorAll('body *')].filter((element) => (
+          !ignored(element) && view.getComputedStyle(element).display !== 'none'
+        ))
+        const overflows = elements.map((element) => {
+          const rect = element.getBoundingClientRect()
+          const style = view.getComputedStyle(element)
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            text: (element.innerText || '').replace(/\s+/g, ' ').slice(0, 60),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            overflowX: style.overflowX,
+          }
+        }).filter((element) => (
+          element.left < -1
+          || element.right > clientWidth + 1
+          || element.scrollWidth > element.clientWidth + 2
+        ))
+        const nestedVerticalScrollers = elements.filter((element) => {
+          const style = view.getComputedStyle(element)
+          return (
+            ['auto', 'scroll'].includes(style.overflowY)
+            && element.scrollHeight > element.clientHeight + 2
+            && !element.matches('.main-content, .transcript-panel')
+          )
+        }).map((element) => ({
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === 'string' ? element.className : '',
+        }))
+        const transcript = doc.querySelector('.transcript-panel')
+        const appShell = doc.querySelector('.app-shell')
+        const main = doc.querySelector('#main-content')
+        const isMeetingDetail = route.startsWith('/meetings/') && route !== '/meetings/new'
+        const transcriptFocusIssue = isMeetingDetail && (
+          !transcript
+          || transcript.tabIndex < 0
+          || view.getComputedStyle(transcript).borderTopStyle === 'none'
+        )
+        const outerVerticalScroll = Boolean(
+          appShell && doc.documentElement.scrollHeight > view.innerHeight + 2,
+        )
+        const mainFocusIssue = Boolean(appShell && (!main || main.tabIndex < 0))
+        return {
+          route,
+          width,
+          state,
+          viewportWidth,
+          viewportHeight: view.innerHeight,
+          documentScrollWidth: doc.documentElement.scrollWidth,
+          documentScrollHeight: doc.documentElement.scrollHeight,
+          outerVerticalScroll,
+          overflows,
+          nestedVerticalScrollers,
+          transcriptFocusIssue,
+          mainFocusIssue,
+          passed: doc.documentElement.scrollWidth <= viewportWidth
+            && !outerVerticalScroll
+            && overflows.length === 0
+            && nestedVerticalScrollers.length === 0
+            && !transcriptFocusIssue
+            && !mainFocusIssue,
+        }
+      }
+
+      document.querySelector('#run-check').addEventListener('click', async () => {
+        status.textContent = 'Loading meeting data…'
+        results.textContent = ''
+        try {
+          const response = await fetch('/api/meetings')
+          if (!response.ok) throw new Error(`Meeting list request failed (${response.status})`)
+          const meetings = await response.json()
+          const demoMeeting = meetings.find((meeting) => (
+            /demo/i.test(`${meeting.title} ${meeting.project_id || ''}`)
+          )) || meetings[0]
+          if (!demoMeeting) throw new Error('No meeting is available for the detail-route check.')
+
+          const routes = [
+            ['Home', '/'],
+            ['Meetings', '/meetings'],
+            ['New meeting', '/meetings/new'],
+            ['Meeting detail', `/meetings/${encodeURIComponent(demoMeeting.id)}`],
+            ['Decisions', '/decisions'],
+            ['Tasks', '/tasks'],
+            ['Reminders', '/reminders'],
+            ['Weekly digest', '/digest'],
+            ['Trello settings', '/settings/trello'],
+          ]
+          const report = []
+          for (const width of widths) {
+            frame.style.width = `${width}px`
+            for (const [label, route] of routes) {
+              await loadRoute(route)
+              report.push(inspect(route, width, label))
+              if (label === 'Meeting detail' && width <= 767) {
+                for (const tab of ['transcript', 'review']) {
+                  frame.contentDocument.querySelector(`#${tab}-tab`)?.click()
+                  await wait(150)
+                  report.push(inspect(route, width, `${label} · ${tab} tab`))
+                }
+              }
+            }
+          }
+          const failures = report.filter((item) => !item.passed)
+          const summary = {
+            meeting: demoMeeting.title,
+            routesChecked: routes.length,
+            widths: widths,
+            checks: report.length,
+            failures,
+            peopleSettingsRoute: 'Not present in the current frontend routes.',
+          }
+          results.textContent = JSON.stringify(summary, null, 2)
+          status.textContent = failures.length
+            ? `${failures.length} layout check(s) failed.`
+            : 'All responsive layout checks passed.'
+          status.className = failures.length ? 'fail' : 'pass'
+        } catch (error) {
+          status.textContent = error.message
+          status.className = 'fail'
+        }
+      })
+    </script>
+  </body>
+</html>

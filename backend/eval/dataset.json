@@ -1,0 +1,387 @@
+{
+  "label": "MeetFlow synthetic live evaluation dataset v1",
+  "synthetic_only": true,
+  "meeting_transcripts": [
+    {
+      "id": "commerce-free-postgres",
+      "title": "Commerce policy baseline",
+      "meeting_date": "2026-11-01",
+      "project_id": "Commerce",
+      "transcript": "Anita: We will keep the product free until year end.\nSara: PostgreSQL will remain the main database.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Keep the product free until year end.",
+            "speaker_name": "Anita",
+            "source_quote": "Anita: We will keep the product free until year end."
+          },
+          {
+            "text": "PostgreSQL will remain the main database.",
+            "speaker_name": "Sara",
+            "source_quote": "Sara: PostgreSQL will remain the main database."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "commerce-charging-postgres",
+      "title": "Commerce pricing decision",
+      "meeting_date": "2026-11-02",
+      "project_id": "Commerce",
+      "transcript": "Vikram: Starting in December, we will charge 499 rupees per month.\nSara: Just to confirm, PostgreSQL stays as our main database.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Charge 499 rupees per month from December.",
+            "speaker_name": "Vikram",
+            "source_quote": "Vikram: Starting in December, we will charge 499 rupees per month."
+          },
+          {
+            "text": "PostgreSQL stays as the main database.",
+            "speaker_name": "Sara",
+            "source_quote": "Sara: Just to confirm, PostgreSQL stays as our main database."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "explicit-and-ownerless-actions",
+      "title": "Release notes and report",
+      "meeting_date": "2026-11-03",
+      "project_id": "Operations",
+      "transcript": "Arjun: I will send the release notes by November 27, 2026.\nMina: The test report must be uploaded by November 28, 2026.",
+      "ground_truth": {
+        "decisions": [],
+        "action_items": [
+          {
+            "title": "Send the release notes",
+            "owner": "Arjun",
+            "due_date": "2026-11-27",
+            "source_quote": "Arjun: I will send the release notes by November 27, 2026."
+          },
+          {
+            "title": "Upload the test report",
+            "owner": null,
+            "due_date": "2026-11-28",
+            "source_quote": "Mina: The test report must be uploaded by November 28, 2026."
+          }
+        ]
+      }
+    },
+    {
+      "id": "relative-and-missing-deadline",
+      "title": "Checklist follow-up",
+      "meeting_date": "2026-11-06",
+      "project_id": "Operations",
+      "transcript": "Maya: I will send the signed checklist by next Friday.\nRavi: I will prepare the release checklist.",
+      "ground_truth": {
+        "decisions": [],
+        "action_items": [
+          {
+            "title": "Send the signed checklist",
+            "owner": "Maya",
+            "due_date": "2026-11-13",
+            "source_quote": "Maya: I will send the signed checklist by next Friday."
+          },
+          {
+            "title": "Prepare the release checklist",
+            "owner": "Ravi",
+            "due_date": null,
+            "source_quote": "Ravi: I will prepare the release checklist."
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiple-dashboard-decisions",
+      "title": "Dashboard defaults",
+      "meeting_date": "2026-11-07",
+      "project_id": "Dashboard",
+      "transcript": "Maya: We will use dark mode by default in the dashboard.\nMaya: We will retain CSV export for all customers.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Use dark mode by default in the dashboard.",
+            "speaker_name": "Maya",
+            "source_quote": "Maya: We will use dark mode by default in the dashboard."
+          },
+          {
+            "text": "Retain CSV export for all customers.",
+            "speaker_name": "Maya",
+            "source_quote": "Maya: We will retain CSV export for all customers."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "no-actions-soft-commitment",
+      "title": "Informal project check-in",
+      "meeting_date": "2026-11-08",
+      "project_id": "Culture",
+      "transcript": "Leah: The room looks quiet today.\nOmar: I can probably look into it.",
+      "ground_truth": {
+        "decisions": [],
+        "action_items": []
+      }
+    },
+    {
+      "id": "release-and-hiring-baseline",
+      "title": "Release and hiring plan",
+      "meeting_date": "2026-11-09",
+      "project_id": "Operations",
+      "transcript": "Neha: The mobile app release is December 5.\nOmar: Our team will hire two backend engineers in Q1.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "The mobile app release is December 5.",
+            "speaker_name": "Neha",
+            "source_quote": "Neha: The mobile app release is December 5."
+          },
+          {
+            "text": "Hire two backend engineers in Q1.",
+            "speaker_name": "Omar",
+            "source_quote": "Omar: Our team will hire two backend engineers in Q1."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "release-move-and-party",
+      "title": "Release update and office party",
+      "meeting_date": "2026-11-10",
+      "project_id": "Operations",
+      "transcript": "Neha: The mobile app release has moved to December 19.\nLina: Our team office party will take place on Saturday; two tables are already reserved.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "The mobile app release moved to December 19.",
+            "speaker_name": "Neha",
+            "source_quote": "Neha: The mobile app release has moved to December 19."
+          },
+          {
+            "text": "The office party is scheduled for Saturday.",
+            "speaker_name": "Lina",
+            "source_quote": "Lina: Our team office party will take place on Saturday; two tables are already reserved."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "mobile-app-feature-freeze",
+      "title": "Mobile App feature freeze",
+      "meeting_date": "2026-11-11",
+      "project_id": "Mobile App",
+      "transcript": "Neha: The Mobile App feature freeze remains in place until launch.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "The Mobile App feature freeze remains in place until launch.",
+            "speaker_name": "Neha",
+            "source_quote": "Neha: The Mobile App feature freeze remains in place until launch."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "website-blog-section",
+      "title": "Website blog section",
+      "meeting_date": "2026-11-12",
+      "project_id": "Website",
+      "transcript": "Luis: The Website will add a new blog section before launch.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "The Website will add a new blog section before launch.",
+            "speaker_name": "Luis",
+            "source_quote": "Luis: The Website will add a new blog section before launch."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "launch-email-plan",
+      "title": "Launch email plan",
+      "meeting_date": "2026-11-13",
+      "project_id": "Launch Communications",
+      "transcript": "Anita: We will send the launch email on Monday morning.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Send the launch email on Monday morning.",
+            "speaker_name": "Anita",
+            "source_quote": "Anita: We will send the launch email on Monday morning."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "launch-email-reaffirmed",
+      "title": "Launch email reaffirmation",
+      "meeting_date": "2026-11-14",
+      "project_id": "Launch Communications",
+      "transcript": "Priya: Just to confirm, we will send the launch email on Monday morning.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Send the launch email on Monday morning.",
+            "speaker_name": "Priya",
+            "source_quote": "Priya: Just to confirm, we will send the launch email on Monday morning."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "sms-mfa-policy",
+      "title": "SMS MFA policy",
+      "meeting_date": "2026-11-15",
+      "project_id": "Account Security",
+      "transcript": "Sara: All employees must use SMS MFA for every sign-in.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "All employees must use SMS MFA for every sign-in.",
+            "speaker_name": "Sara",
+            "source_quote": "Sara: All employees must use SMS MFA for every sign-in."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "passkeys-replace-sms",
+      "title": "Passkeys replace SMS MFA",
+      "meeting_date": "2026-11-16",
+      "project_id": "Account Security",
+      "transcript": "Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "Passkeys replace SMS MFA for every employee.",
+            "speaker_name": "Sara",
+            "source_quote": "Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "sms-mfa-third-meeting",
+      "title": "SMS MFA follow-up",
+      "meeting_date": "2026-11-17",
+      "project_id": "Account Security",
+      "transcript": "Sara: All employees must use SMS MFA for every sign-in.",
+      "ground_truth": {
+        "decisions": [
+          {
+            "text": "All employees must use SMS MFA for every sign-in.",
+            "speaker_name": "Sara",
+            "source_quote": "Sara: All employees must use SMS MFA for every sign-in."
+          }
+        ],
+        "action_items": []
+      }
+    },
+    {
+      "id": "precision-guard-brainstorming",
+      "title": "Database and caching brainstorming",
+      "meeting_date": "2026-11-18",
+      "project_id": "Operations",
+      "transcript": "Riya: Should we consider adding Redis caching next quarter?\nVikram: Maybe we should consider GraphQL for the partner API later, though nothing is decided yet.",
+      "ground_truth": {
+        "decisions": [],
+        "action_items": []
+      }
+    }
+  ],
+  "conflict_pairs": [
+    {
+      "description": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram)",
+      "earlier_meeting_id": "commerce-free-postgres",
+      "earlier_decision": "Keep the product free until year end.",
+      "earlier_quote": "Anita: We will keep the product free until year end.",
+      "later_meeting_id": "commerce-charging-postgres",
+      "later_decision": "Charge 499 rupees per month from December.",
+      "later_quote": "Vikram: Starting in December, we will charge 499 rupees per month.",
+      "expected_label": "contradicts"
+    },
+    {
+      "description": "Mobile app release Dec 5 (Neha) vs moved to Dec 19",
+      "earlier_meeting_id": "release-and-hiring-baseline",
+      "earlier_decision": "The mobile app release is December 5.",
+      "earlier_quote": "Neha: The mobile app release is December 5.",
+      "later_meeting_id": "release-move-and-party",
+      "later_decision": "The mobile app release moved to December 19.",
+      "later_quote": "Neha: The mobile app release has moved to December 19.",
+      "expected_label": "supersedes"
+    },
+    {
+      "description": "PostgreSQL main database (Sara) vs just to confirm, PostgreSQL stays",
+      "earlier_meeting_id": "commerce-free-postgres",
+      "earlier_decision": "PostgreSQL will remain the main database.",
+      "earlier_quote": "Sara: PostgreSQL will remain the main database.",
+      "later_meeting_id": "commerce-charging-postgres",
+      "later_decision": "PostgreSQL stays as the main database.",
+      "later_quote": "Sara: Just to confirm, PostgreSQL stays as our main database.",
+      "expected_label": "consistent"
+    },
+    {
+      "description": "Hiring two backend engineers in Q1 vs office party on Saturday",
+      "earlier_meeting_id": "release-and-hiring-baseline",
+      "earlier_decision": "Hire two backend engineers in Q1.",
+      "earlier_quote": "Omar: Our team will hire two backend engineers in Q1.",
+      "later_meeting_id": "release-move-and-party",
+      "later_decision": "The office party is scheduled for Saturday.",
+      "later_quote": "Lina: Our team office party will take place on Saturday; two tables are already reserved.",
+      "expected_label": "unrelated"
+    },
+    {
+      "description": "Project \"Mobile App\" feature freeze vs project \"Website\" new blog section",
+      "earlier_meeting_id": "mobile-app-feature-freeze",
+      "earlier_decision": "The Mobile App feature freeze remains in place until launch.",
+      "earlier_quote": "Neha: The Mobile App feature freeze remains in place until launch.",
+      "later_meeting_id": "website-blog-section",
+      "later_decision": "The Website will add a new blog section before launch.",
+      "later_quote": "Luis: The Website will add a new blog section before launch.",
+      "expected_label": "no_candidate"
+    },
+    {
+      "description": "Launch email Monday vs reaffirmed launch email Monday",
+      "earlier_meeting_id": "launch-email-plan",
+      "earlier_decision": "Send the launch email on Monday morning.",
+      "earlier_quote": "Anita: We will send the launch email on Monday morning.",
+      "later_meeting_id": "launch-email-reaffirmed",
+      "later_decision": "Send the launch email on Monday morning.",
+      "later_quote": "Priya: Just to confirm, we will send the launch email on Monday morning.",
+      "expected_label": "consistent"
+    },
+    {
+      "description": "SMS MFA for all employees vs passkeys replace SMS MFA",
+      "earlier_meeting_id": "sms-mfa-policy",
+      "earlier_decision": "All employees must use SMS MFA for every sign-in.",
+      "earlier_quote": "Sara: All employees must use SMS MFA for every sign-in.",
+      "later_meeting_id": "passkeys-replace-sms",
+      "later_decision": "Passkeys replace SMS MFA for every employee.",
+      "later_quote": "Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+      "expected_label": "supersedes"
+    },
+    {
+      "description": "Third-meeting SMS MFA mention vs old superseded SMS MFA decision",
+      "earlier_meeting_id": "sms-mfa-policy",
+      "earlier_decision": "All employees must use SMS MFA for every sign-in.",
+      "earlier_quote": "Sara: All employees must use SMS MFA for every sign-in.",
+      "later_meeting_id": "sms-mfa-third-meeting",
+      "later_decision": "All employees must use SMS MFA for every sign-in.",
+      "later_quote": "Sara: All employees must use SMS MFA for every sign-in.",
+      "expected_label": "no_candidate"
+    }
+  ]
+}

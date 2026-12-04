@@ -1,0 +1,910 @@
+{
+  "dataset": "dataset.json",
+  "synthetic_only": true,
+  "model": "openai/gpt-oss-120b",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "minimum_similarity": 0.25,
+  "generated_at": "2026-11-26T07:09:06.973857+00:00",
+  "runs": 3,
+  "transcripts_per_run": 16,
+  "conflict_pairs_per_run": 8,
+  "api_calls": 125,
+  "run_results": [
+    {
+      "metrics": {
+        "action_items": {
+          "true_positive": 4,
+          "false_positive": 4,
+          "false_negative": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "field_accuracy": {
+          "owner": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "due_date": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "left_null_when_absent": {
+            "correct": 1,
+            "matched_ground_truth_null_dates": 1,
+            "rate": 1.0,
+            "hallucination_rate": 0.0
+          }
+        },
+        "decisions": {
+          "true_positive": 16,
+          "false_positive": 0,
+          "false_negative": 1,
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "matching_rules": {
+          "action_items": "Normalized owner must match AND (normalized title similarity >= 0.80 OR normalized source quote matches).",
+          "decisions": "Normalized title similarity >= 0.72 OR normalized source quote matches.",
+          "field_accuracy": "Calculated on one-to-one action-item matches by title or source quote, independently of owner."
+        },
+        "conflict_classification": {
+          "confusion_matrix": {
+            "consistent": {
+              "consistent": 2,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "contradicts": {
+              "consistent": 0,
+              "contradicts": 1,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "supersedes": {
+              "consistent": 0,
+              "contradicts": 0,
+              "supersedes": 2,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "unrelated": {
+              "consistent": 0,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            }
+          },
+          "per_class": {
+            "consistent": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "true_positive": 2,
+              "predicted_count": 2,
+              "expected_count": 2
+            },
+            "contradicts": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "true_positive": 1,
+              "predicted_count": 1,
+              "expected_count": 1
+            },
+            "supersedes": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "true_positive": 2,
+              "predicted_count": 2,
+              "expected_count": 2
+            },
+            "unrelated": {
+              "precision": null,
+              "recall": null,
+              "true_positive": 0,
+              "predicted_count": 0,
+              "expected_count": 0
+            }
+          },
+          "retrieved_pairs": 5,
+          "expected_classified_pairs": 5,
+          "retrieval": {
+            "embedding": {
+              "hits": 5,
+              "eligible_pairs": 5,
+              "hit_rate": 1.0
+            },
+            "token_overlap_baseline": {
+              "hits": 4,
+              "eligible_pairs": 5,
+              "hit_rate": 0.8
+            },
+            "negative_pair_outcome": {
+              "embedding_correct": 3,
+              "eligible_pairs": 3,
+              "accuracy": 1.0,
+              "rule": "Correct when the earlier decision is not retrieved or the pair is classified unrelated."
+            },
+            "negative_pair_exclusion": {
+              "embedding_correct": 1,
+              "token_overlap_correct": 1,
+              "eligible_pairs": 1,
+              "embedding_exclusion_rate": 1.0,
+              "token_overlap_exclusion_rate": 1.0
+            },
+            "positive_pair_rule": "A hit means the expected earlier decision is in the top five. Only consistent, contradicts, and supersedes pairs are included; unrelated and no_candidate outcomes are measured separately."
+          },
+          "pairs": [
+            {
+              "description": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram)",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "contradicts",
+              "predicted_label": "contradicts",
+              "reason": "The new decision imposes a 499 rupee monthly charge starting December, whereas the earlier decision states the product will remain free until year‑end, making the two statements mutually exclusive.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Mobile app release Dec 5 (Neha) vs moved to Dec 19",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "supersedes",
+              "predicted_label": "supersedes",
+              "reason": "The new decision states the release has been moved to December 19, explicitly updating and replacing the earlier scheduled date of December 5.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "PostgreSQL main database (Sara) vs just to confirm, PostgreSQL stays",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state that PostgreSQL remains the main database, using synonymous wording.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Hiring two backend engineers in Q1 vs office party on Saturday",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "unrelated",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": null,
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Project \"Mobile App\" feature freeze vs project \"Website\" new blog section",
+              "earlier_meeting_id": "mobile-app-feature-freeze",
+              "later_meeting_id": "website-blog-section",
+              "expected_label": "no_candidate",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Launch email Monday vs reaffirmed launch email Monday",
+              "earlier_meeting_id": "launch-email-plan",
+              "later_meeting_id": "launch-email-reaffirmed",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state the same action of sending the launch email on Monday morning, so they are consistent.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "SMS MFA for all employees vs passkeys replace SMS MFA",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "passkeys-replace-sms",
+              "expected_label": "supersedes",
+              "predicted_label": "supersedes",
+              "reason": "The new decision states that passkeys replace SMS MFA, explicitly overriding the earlier requirement that all employees use SMS MFA for every sign-in.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Third-meeting SMS MFA mention vs old superseded SMS MFA decision",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "sms-mfa-third-meeting",
+              "expected_label": "no_candidate",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "superseded",
+              "supersession_fixture_applied": true,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            }
+          ]
+        },
+        "api_calls": 35,
+        "classified_pairs": 6,
+        "started_at": "2026-11-26T07:03:59.699413+00:00",
+        "finished_at": "2026-11-26T07:05:16.587527+00:00",
+        "temporary_database": "isolated SQLite database; removed after run",
+        "supersession_fixture_applied": {
+          "SMS MFA for all employees vs passkeys replace SMS MFA": true
+        },
+        "temporary_database_removed": true
+      },
+      "missed_decisions": [
+        {
+          "meeting_id": "release-and-hiring-baseline",
+          "ground_truth_decision": "Hire two backend engineers in Q1.",
+          "transcript_line": "Omar: Our team will hire two backend engineers in Q1.",
+          "extracted_decisions_in_meeting": [
+            "Mobile app release is scheduled for December 5."
+          ]
+        }
+      ],
+      "worst_failures": [
+        {
+          "category": "extra_action_item",
+          "meeting_id": "launch-email-plan",
+          "detail": "Unsupported action extracted: Send the launch email on Monday morning.",
+          "quote": "Anita: We will send the launch email on Monday morning.",
+          "severity": 0.88
+        },
+        {
+          "category": "extra_action_item",
+          "meeting_id": "launch-email-reaffirmed",
+          "detail": "Unsupported action extracted: Send the launch email on Monday morning..",
+          "quote": "Priya: Just to confirm, we will send the launch email on Monday morning.",
+          "severity": 0.88
+        },
+        {
+          "category": "extra_action_item",
+          "meeting_id": "release-and-hiring-baseline",
+          "detail": "Unsupported action extracted: Hire two backend engineers in Q1..",
+          "quote": "Omar: Our team will hire two backend engineers in Q1.",
+          "severity": 0.88
+        }
+      ],
+      "failure_count": 5
+    },
+    {
+      "metrics": {
+        "action_items": {
+          "true_positive": 4,
+          "false_positive": 4,
+          "false_negative": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "field_accuracy": {
+          "owner": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "due_date": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "left_null_when_absent": {
+            "correct": 1,
+            "matched_ground_truth_null_dates": 1,
+            "rate": 1.0,
+            "hallucination_rate": 0.0
+          }
+        },
+        "decisions": {
+          "true_positive": 16,
+          "false_positive": 0,
+          "false_negative": 1,
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "matching_rules": {
+          "action_items": "Normalized owner must match AND (normalized title similarity >= 0.80 OR normalized source quote matches).",
+          "decisions": "Normalized title similarity >= 0.72 OR normalized source quote matches.",
+          "field_accuracy": "Calculated on one-to-one action-item matches by title or source quote, independently of owner."
+        },
+        "conflict_classification": {
+          "confusion_matrix": {
+            "consistent": {
+              "consistent": 2,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "contradicts": {
+              "consistent": 0,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 1
+            },
+            "supersedes": {
+              "consistent": 0,
+              "contradicts": 1,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 1
+            },
+            "unrelated": {
+              "consistent": 0,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            }
+          },
+          "per_class": {
+            "consistent": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "true_positive": 2,
+              "predicted_count": 2,
+              "expected_count": 2
+            },
+            "contradicts": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "true_positive": 0,
+              "predicted_count": 1,
+              "expected_count": 1
+            },
+            "supersedes": {
+              "precision": null,
+              "recall": 0.0,
+              "true_positive": 0,
+              "predicted_count": 0,
+              "expected_count": 2
+            },
+            "unrelated": {
+              "precision": null,
+              "recall": null,
+              "true_positive": 0,
+              "predicted_count": 0,
+              "expected_count": 0
+            }
+          },
+          "retrieved_pairs": 3,
+          "expected_classified_pairs": 5,
+          "retrieval": {
+            "embedding": {
+              "hits": 3,
+              "eligible_pairs": 5,
+              "hit_rate": 0.6
+            },
+            "token_overlap_baseline": {
+              "hits": 3,
+              "eligible_pairs": 5,
+              "hit_rate": 0.6
+            },
+            "negative_pair_outcome": {
+              "embedding_correct": 2,
+              "eligible_pairs": 3,
+              "accuracy": 0.6666666666666666,
+              "rule": "Correct when the earlier decision is not retrieved or the pair is classified unrelated."
+            },
+            "negative_pair_exclusion": {
+              "embedding_correct": 1,
+              "token_overlap_correct": 1,
+              "eligible_pairs": 2,
+              "embedding_exclusion_rate": 0.5,
+              "token_overlap_exclusion_rate": 0.5
+            },
+            "positive_pair_rule": "A hit means the expected earlier decision is in the top five. Only consistent, contradicts, and supersedes pairs are included; unrelated and no_candidate outcomes are measured separately."
+          },
+          "pairs": [
+            {
+              "description": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram)",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "contradicts",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Mobile app release Dec 5 (Neha) vs moved to Dec 19",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "supersedes",
+              "predicted_label": "contradicts",
+              "reason": "The new decision sets the release date to December 19, which conflicts with the earlier decision stating it is December 5.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "PostgreSQL main database (Sara) vs just to confirm, PostgreSQL stays",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state that PostgreSQL stays as the main database, using synonymous wording.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Hiring two backend engineers in Q1 vs office party on Saturday",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "unrelated",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": null,
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Project \"Mobile App\" feature freeze vs project \"Website\" new blog section",
+              "earlier_meeting_id": "mobile-app-feature-freeze",
+              "later_meeting_id": "website-blog-section",
+              "expected_label": "no_candidate",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Launch email Monday vs reaffirmed launch email Monday",
+              "earlier_meeting_id": "launch-email-plan",
+              "later_meeting_id": "launch-email-reaffirmed",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state to send the launch email on Monday morning, so they are compatible.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "SMS MFA for all employees vs passkeys replace SMS MFA",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "passkeys-replace-sms",
+              "expected_label": "supersedes",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Third-meeting SMS MFA mention vs old superseded SMS MFA decision",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "sms-mfa-third-meeting",
+              "expected_label": "no_candidate",
+              "predicted_label": "consistent",
+              "reason": "Both decisions require all employees to use SMS MFA for every sign-in.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": false,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": true
+            }
+          ]
+        },
+        "api_calls": 45,
+        "classified_pairs": 6,
+        "started_at": "2026-11-26T07:05:16.589530+00:00",
+        "finished_at": "2026-11-26T07:07:11.530749+00:00",
+        "temporary_database": "isolated SQLite database; removed after run",
+        "supersession_fixture_applied": {
+          "SMS MFA for all employees vs passkeys replace SMS MFA": false
+        },
+        "temporary_database_removed": true
+      },
+      "missed_decisions": [
+        {
+          "meeting_id": "release-and-hiring-baseline",
+          "ground_truth_decision": "Hire two backend engineers in Q1.",
+          "transcript_line": "Omar: Our team will hire two backend engineers in Q1.",
+          "extracted_decisions_in_meeting": [
+            "The mobile app release is December 5."
+          ]
+        }
+      ],
+      "worst_failures": [
+        {
+          "category": "conflict_classification_mismatch",
+          "meeting_id": "commerce-charging-postgres",
+          "detail": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram): expected contradicts, predicted not_retrieved.",
+          "quote": "Earlier: Anita: We will keep the product free until year end.\nLater: Vikram: Starting in December, we will charge 499 rupees per month.",
+          "severity": 1.0
+        },
+        {
+          "category": "conflict_classification_mismatch",
+          "meeting_id": "passkeys-replace-sms",
+          "detail": "SMS MFA for all employees vs passkeys replace SMS MFA: expected supersedes, predicted not_retrieved.",
+          "quote": "Earlier: Sara: All employees must use SMS MFA for every sign-in.\nLater: Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+          "severity": 1.0
+        },
+        {
+          "category": "conflict_classification_mismatch",
+          "meeting_id": "release-move-and-party",
+          "detail": "Mobile app release Dec 5 (Neha) vs moved to Dec 19: expected supersedes, predicted contradicts.",
+          "quote": "Earlier: Neha: The mobile app release is December 5.\nLater: Neha: The mobile app release has moved to December 19.",
+          "severity": 1.0
+        }
+      ],
+      "failure_count": 9
+    },
+    {
+      "metrics": {
+        "action_items": {
+          "true_positive": 4,
+          "false_positive": 5,
+          "false_negative": 0,
+          "precision": 0.4444444444444444,
+          "recall": 1.0,
+          "f1": 0.6153846153846153
+        },
+        "field_accuracy": {
+          "owner": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "due_date": {
+            "correct": 4,
+            "total_matched_actions": 4,
+            "accuracy": 1.0
+          },
+          "left_null_when_absent": {
+            "correct": 1,
+            "matched_ground_truth_null_dates": 1,
+            "rate": 1.0,
+            "hallucination_rate": 0.0
+          }
+        },
+        "decisions": {
+          "true_positive": 16,
+          "false_positive": 0,
+          "false_negative": 1,
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "matching_rules": {
+          "action_items": "Normalized owner must match AND (normalized title similarity >= 0.80 OR normalized source quote matches).",
+          "decisions": "Normalized title similarity >= 0.72 OR normalized source quote matches.",
+          "field_accuracy": "Calculated on one-to-one action-item matches by title or source quote, independently of owner."
+        },
+        "conflict_classification": {
+          "confusion_matrix": {
+            "consistent": {
+              "consistent": 2,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "contradicts": {
+              "consistent": 0,
+              "contradicts": 1,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "supersedes": {
+              "consistent": 0,
+              "contradicts": 2,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            },
+            "unrelated": {
+              "consistent": 0,
+              "contradicts": 0,
+              "supersedes": 0,
+              "unrelated": 0,
+              "not_retrieved": 0
+            }
+          },
+          "per_class": {
+            "consistent": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "true_positive": 2,
+              "predicted_count": 2,
+              "expected_count": 2
+            },
+            "contradicts": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "true_positive": 1,
+              "predicted_count": 3,
+              "expected_count": 1
+            },
+            "supersedes": {
+              "precision": null,
+              "recall": 0.0,
+              "true_positive": 0,
+              "predicted_count": 0,
+              "expected_count": 2
+            },
+            "unrelated": {
+              "precision": null,
+              "recall": null,
+              "true_positive": 0,
+              "predicted_count": 0,
+              "expected_count": 0
+            }
+          },
+          "retrieved_pairs": 5,
+          "expected_classified_pairs": 5,
+          "retrieval": {
+            "embedding": {
+              "hits": 5,
+              "eligible_pairs": 5,
+              "hit_rate": 1.0
+            },
+            "token_overlap_baseline": {
+              "hits": 4,
+              "eligible_pairs": 5,
+              "hit_rate": 0.8
+            },
+            "negative_pair_outcome": {
+              "embedding_correct": 3,
+              "eligible_pairs": 3,
+              "accuracy": 1.0,
+              "rule": "Correct when the earlier decision is not retrieved or the pair is classified unrelated."
+            },
+            "negative_pair_exclusion": {
+              "embedding_correct": 1,
+              "token_overlap_correct": 1,
+              "eligible_pairs": 1,
+              "embedding_exclusion_rate": 1.0,
+              "token_overlap_exclusion_rate": 1.0
+            },
+            "positive_pair_rule": "A hit means the expected earlier decision is in the top five. Only consistent, contradicts, and supersedes pairs are included; unrelated and no_candidate outcomes are measured separately."
+          },
+          "pairs": [
+            {
+              "description": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram)",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "contradicts",
+              "predicted_label": "contradicts",
+              "reason": "The new decision to charge 499 rupees per month starting in December conflicts with the earlier decision to keep the product free until year end.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Mobile app release Dec 5 (Neha) vs moved to Dec 19",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "supersedes",
+              "predicted_label": "contradicts",
+              "reason": "The earlier decision states the release is December 5, while the new decision sets it to December 19, so the two statements cannot both be true.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "PostgreSQL main database (Sara) vs just to confirm, PostgreSQL stays",
+              "earlier_meeting_id": "commerce-free-postgres",
+              "later_meeting_id": "commerce-charging-postgres",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state that PostgreSQL will remain the main database, so they are compatible.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Hiring two backend engineers in Q1 vs office party on Saturday",
+              "earlier_meeting_id": "release-and-hiring-baseline",
+              "later_meeting_id": "release-move-and-party",
+              "expected_label": "unrelated",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": null,
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Project \"Mobile App\" feature freeze vs project \"Website\" new blog section",
+              "earlier_meeting_id": "mobile-app-feature-freeze",
+              "later_meeting_id": "website-blog-section",
+              "expected_label": "no_candidate",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": false
+            },
+            {
+              "description": "Launch email Monday vs reaffirmed launch email Monday",
+              "earlier_meeting_id": "launch-email-plan",
+              "later_meeting_id": "launch-email-reaffirmed",
+              "expected_label": "consistent",
+              "predicted_label": "consistent",
+              "reason": "Both decisions state to send the launch email on Monday morning, so they are compatible.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "SMS MFA for all employees vs passkeys replace SMS MFA",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "passkeys-replace-sms",
+              "expected_label": "supersedes",
+              "predicted_label": "contradicts",
+              "reason": "The new decision mandates passkeys replace SMS MFA, which directly conflicts with the earlier decision requiring SMS MFA for every sign‑in.",
+              "embedding_retrieved_earlier": true,
+              "token_overlap_retrieved_earlier": true,
+              "earlier_status_at_probe": "active",
+              "supersession_fixture_applied": null,
+              "outcome_correct": false,
+              "retrieval_pair_applicable": true
+            },
+            {
+              "description": "Third-meeting SMS MFA mention vs old superseded SMS MFA decision",
+              "earlier_meeting_id": "sms-mfa-policy",
+              "later_meeting_id": "sms-mfa-third-meeting",
+              "expected_label": "no_candidate",
+              "predicted_label": "not_retrieved",
+              "reason": null,
+              "embedding_retrieved_earlier": false,
+              "token_overlap_retrieved_earlier": false,
+              "earlier_status_at_probe": "superseded",
+              "supersession_fixture_applied": true,
+              "outcome_correct": true,
+              "retrieval_pair_applicable": true
+            }
+          ]
+        },
+        "api_calls": 45,
+        "classified_pairs": 6,
+        "started_at": "2026-11-26T07:07:11.531751+00:00",
+        "finished_at": "2026-11-26T07:09:06.971852+00:00",
+        "temporary_database": "isolated SQLite database; removed after run",
+        "supersession_fixture_applied": {
+          "SMS MFA for all employees vs passkeys replace SMS MFA": true
+        },
+        "temporary_database_removed": true
+      },
+      "missed_decisions": [
+        {
+          "meeting_id": "release-and-hiring-baseline",
+          "ground_truth_decision": "Hire two backend engineers in Q1.",
+          "transcript_line": "Omar: Our team will hire two backend engineers in Q1.",
+          "extracted_decisions_in_meeting": [
+            "Mobile app release scheduled for December 5."
+          ]
+        }
+      ],
+      "worst_failures": [
+        {
+          "category": "conflict_classification_mismatch",
+          "meeting_id": "passkeys-replace-sms",
+          "detail": "SMS MFA for all employees vs passkeys replace SMS MFA: expected supersedes, predicted contradicts.",
+          "quote": "Earlier: Sara: All employees must use SMS MFA for every sign-in.\nLater: Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+          "severity": 1.0
+        },
+        {
+          "category": "conflict_classification_mismatch",
+          "meeting_id": "release-move-and-party",
+          "detail": "Mobile app release Dec 5 (Neha) vs moved to Dec 19: expected supersedes, predicted contradicts.",
+          "quote": "Earlier: Neha: The mobile app release is December 5.\nLater: Neha: The mobile app release has moved to December 19.",
+          "severity": 1.0
+        },
+        {
+          "category": "extra_action_item",
+          "meeting_id": "commerce-free-postgres",
+          "detail": "Unsupported action extracted: Keep the product free until year end.",
+          "quote": "Anita: We will keep the product free until year end.",
+          "severity": 0.88
+        }
+      ],
+      "failure_count": 8
+    }
+  ],
+  "worst_failures": [
+    {
+      "run": 2,
+      "category": "conflict_classification_mismatch",
+      "meeting_id": "commerce-charging-postgres",
+      "detail": "Free until year end (Anita) vs charging 499 rupees per month from December (Vikram): expected contradicts, predicted not_retrieved.",
+      "quote": "Earlier: Anita: We will keep the product free until year end.\nLater: Vikram: Starting in December, we will charge 499 rupees per month.",
+      "severity": 1.0
+    },
+    {
+      "run": 2,
+      "category": "conflict_classification_mismatch",
+      "meeting_id": "passkeys-replace-sms",
+      "detail": "SMS MFA for all employees vs passkeys replace SMS MFA: expected supersedes, predicted not_retrieved.",
+      "quote": "Earlier: Sara: All employees must use SMS MFA for every sign-in.\nLater: Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+      "severity": 1.0
+    },
+    {
+      "run": 3,
+      "category": "conflict_classification_mismatch",
+      "meeting_id": "passkeys-replace-sms",
+      "detail": "SMS MFA for all employees vs passkeys replace SMS MFA: expected supersedes, predicted contradicts.",
+      "quote": "Earlier: Sara: All employees must use SMS MFA for every sign-in.\nLater: Sara: Passkeys replace SMS MFA for every employee. Starting now, sign-in requires passkeys.",
+      "severity": 1.0
+    }
+  ]
+}
