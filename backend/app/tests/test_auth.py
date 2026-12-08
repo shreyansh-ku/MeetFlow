@@ -164,6 +164,10 @@ def test_production_startup_requires_session_secret_and_rejects_auth_disabled(
     with pytest.raises(RuntimeError, match="SESSION_SECRET"):
         create_app(tmp_path / "prod2.db")
 
+    monkeypatch.setenv("SESSION_SECRET", "1234567890123456789012345678901")
+    with pytest.raises(RuntimeError, match="SESSION_SECRET"):
+        create_app(tmp_path / "prod_short_secret.db")
+
     monkeypatch.setenv("SESSION_SECRET", "a-very-strong-production-secret-1234")
     monkeypatch.setenv("AUTH_DISABLED", "true")
     with pytest.raises(RuntimeError, match="AUTH_DISABLED"):
@@ -225,6 +229,14 @@ def test_production_cookie_sets_secure_flag(tmp_path: Path, monkeypatch) -> None
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("ALLOW_PASSWORD_LOGIN", "true")
     monkeypatch.setenv("SESSION_SECRET", "prod-session-secret-key-at-least-32-chars")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "production-client-id")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "production-client-secret")
+    monkeypatch.setenv(
+        "GOOGLE_REDIRECT_URI",
+        "https://meetflow.example/api/auth/google/callback",
+    )
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://meetflow.example")
+    monkeypatch.setenv("FRONTEND_URL", "https://meetflow.example")
     monkeypatch.setenv("BOOTSTRAP_ADMIN_EMAIL", "admin@meetflow.test")
     monkeypatch.setenv("BOOTSTRAP_ADMIN_PASSWORD", "prod-admin-password-1234")
 

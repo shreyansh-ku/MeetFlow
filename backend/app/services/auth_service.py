@@ -18,7 +18,10 @@ from fastapi import Depends, HTTPException, Request, Response
 from app.schemas.auth import UserResponse
 from app.security import is_production_environment
 from app.services.audit_service import record_audit_event
-from app.services.google_oauth_service import is_password_login_enabled
+from app.services.google_oauth_service import (
+    is_google_oauth_enabled,
+    is_password_login_enabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -64,9 +67,9 @@ def validate_auth_startup_config() -> bytes:
     if is_production_environment():
         if auth_disabled:
             raise RuntimeError("Refusing to start in production with AUTH_DISABLED enabled.")
-        if len(session_secret) < 16:
+        if len(session_secret) < 32:
             raise RuntimeError(
-                "Refusing to start in production without a SESSION_SECRET of at least 16 characters."
+                "Refusing to start in production without a SESSION_SECRET of at least 32 characters."
             )
         return session_secret.encode("utf-8")
 
@@ -118,24 +121,29 @@ def bootstrap_first_admin(connection: sqlite3.Connection) -> UserResponse | None
 
     email = (os.getenv("BOOTSTRAP_ADMIN_EMAIL") or "").strip().casefold()
     password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD") or ""
-    if not email or not password:
+    if not email:
         return None
-    if len(password) < 12 or not password.strip():
+    google_enabled = is_google_oauth_enabled()
+    if not password and not google_enabled:
+        return None
+    if password and (len(password) < 12 or not password.strip()):
         raise ValueError("BOOTSTRAP_ADMIN_PASSWORD must be at least 12 characters long.")
 
     display_name = (os.getenv("BOOTSTRAP_ADMIN_NAME") or "Administrator").strip() or "Administrator"
     user_id = str(uuid4())
     now_iso = datetime.now(timezone.utc).isoformat()
-    password_hash = hash_password(password)
+    password_hash = hash_password(password or secrets.token_urlsafe(48))
+    auth_provider = "google" if google_enabled and not password else "password"
 
     with connection:
         connection.execute(
             """
             INSERT INTO users (
-                id, email, display_name, role, password_hash, active, created_at, updated_at
-            ) VALUES (?, ?, ?, 'admin', ?, 1, ?, ?)
+                id, email, display_name, role, password_hash, auth_provider,
+                active, created_at, updated_at
+            ) VALUES (?, ?, ?, 'admin', ?, ?, 1, ?, ?)
             """,
-            (user_id, email, display_name, password_hash, now_iso, now_iso),
+            (user_id, email, display_name, password_hash, auth_provider, now_iso, now_iso),
         )
         record_audit_event(
             connection,

@@ -28,6 +28,10 @@ def _isolate_auth_env(monkeypatch):
         "ADMIN_SECRET",
         "FRONTEND_URL",
         "MEETFLOW_PUBLIC_URL",
+        "ALLOWED_ORIGINS",
+        "DATABASE_PATH",
+        "DATABASE_URL",
+        "BACKUP_PATH",
     ):
         monkeypatch.delenv(var, raising=False)
 

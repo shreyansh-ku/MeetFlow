@@ -787,12 +787,18 @@ def backfill_default_workspace(connection: sqlite3.Connection) -> str:
 
 
 def database_path_from_env(backend_dir: Path) -> Path:
-    database_url = os.getenv("DATABASE_URL", "sqlite:///./meetflow.db")
-    prefix = "sqlite:///"
-    if not database_url.startswith(prefix):
-        raise ValueError("DATABASE_URL must use the sqlite:/// URL format")
-
-    path = Path(database_url[len(prefix) :])
+    database_path = (os.getenv("DATABASE_PATH") or "").strip()
+    if database_path:
+        path = Path(database_path)
+    else:
+        database_url = os.getenv("DATABASE_URL")
+        if database_url:
+            prefix = "sqlite:///"
+            if not database_url.startswith(prefix):
+                raise ValueError("DATABASE_URL must use the sqlite:/// URL format")
+            path = Path(database_url[len(prefix) :])
+        else:
+            path = Path("meetflow.db")
     if not path.is_absolute():
         path = backend_dir / path
     return path.resolve()

@@ -153,6 +153,49 @@ def test_google_oauth_happy_path_links_sub_and_creates_session(tmp_path: Path, m
     assert "fake-google-refresh-token" not in caplog.text
 
 
+def test_production_bootstrap_admin_can_sign_in_with_google_without_password(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _configure_google_env(monkeypatch, allowed_emails="admin@example.com")
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("SESSION_SECRET", "production-session-secret-at-least-32-chars")
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://meetflow.example")
+    monkeypatch.setenv("FRONTEND_URL", "https://meetflow.example")
+    monkeypatch.setenv("BOOTSTRAP_ADMIN_EMAIL", "Admin@Example.com")
+    monkeypatch.delenv("BOOTSTRAP_ADMIN_PASSWORD", raising=False)
+    rsa_key, jwks_data = _make_rsa_key_and_jwks()
+    app = create_app(tmp_path / "google_bootstrap_admin.db")
+
+    with TestClient(app, base_url="https://testserver") as client:
+        assert client.get("/api/auth/config").json()["password_login_enabled"] is False
+        state, nonce = _start_google_login(client, next_path="/meetings")
+        app.state.google_oauth_client = _mock_google_token_client(
+            _sign_id_token(
+                rsa_key,
+                nonce=nonce,
+                email="admin@example.com",
+                sub="google-sub-admin",
+            )
+        )
+        app.state.google_jwks_provider = lambda: jwks_data
+
+        callback = client.get(
+            f"/api/auth/google/callback?code=auth-code-admin&state={state}",
+            follow_redirects=False,
+        )
+
+        assert callback.status_code == 302
+        assert callback.headers["location"] == "https://meetflow.example/meetings"
+        assert client.get("/api/auth/me").json()["user"]["role"] == "admin"
+        with closing(app.state.database.connect()) as conn:
+            row = conn.execute(
+                "SELECT role, auth_provider, google_sub FROM users WHERE email = ?",
+                ("admin@example.com",),
+            ).fetchone()
+        assert tuple(row) == ("admin", "google", "google-sub-admin")
+
+
 def test_google_oauth_state_mismatch_rejected_and_audited(tmp_path: Path, monkeypatch) -> None:
     _configure_google_env(monkeypatch)
     app = create_app(tmp_path / "state_err.db")

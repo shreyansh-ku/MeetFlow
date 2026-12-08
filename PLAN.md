@@ -423,7 +423,7 @@ Keep the current approval gate and database as the source of truth. External syn
 - [x] Long lists & tables: added `"Load more"` (`15` per step; `10` on detail sections) + header counts on `MeetingsPage`, `TasksPage`, `DecisionLogPage`, `RemindersPage`, and `MeetingDetailPage` while keeping Digest capped at `5 + "+X more"`, stacked mobile cards, and zero nested vertical scrollers.
 - [x] Verification: added `--stress` fixture mode to `overflow-check.js`; passed `test:unit` (**20 passed**), `lint` (0 warnings/0 errors), `build`, `scan:secrets`, normal `check:overflow` (**46/46 passed**), and stress `check:overflow -- --stress` (**40/40 passed**).
 
-### Phase 21 — UX consistency ([~] In progress)
+### Phase 21 — UX consistency ([x] Complete)
 - [x] Standardize work-page breadcrumbs as `Workspace / <Page>` and settings breadcrumbs as `Settings / <Page>`.
 - [x] Standardize buttons to brown primary, outlined secondary, and danger variants; remove the previous black/quiet/selected mix while preserving focus rings and 44px touch targets.
 - [x] Replace raw Trello card IDs in Tasks with a `Synced` status and an `Open in Trello` link; prefer `external_task_url` and build the fallback from `external_task_id`.
@@ -431,21 +431,30 @@ Keep the current approval gate and database as the source of truth. External syn
 - [x] Map Groq 429/rate-limit failures to `AI daily limit reached, try again later` with one page-level message and Retry action; include a stable `rate_limited` response code where needed.
 - [x] Group `consistent` decision conflict findings under a collapsed `N consistent (no action needed)` disclosure.
 - [x] Remove the raw Trello card ID from the Tasks table; open Trello links in a new tab with `rel="noopener noreferrer"`.
-- [~] Review final verification and close this phase.
+- [x] Review final verification and close this phase.
 
 **Verification:** `npm run test:unit` — **26 passed**; `npm run lint` — passed; `npm run build` — passed; `npm run scan:secrets` — passed; `npm run check:overflow` — **42/42 passed** (protected routes redirected to login because test credentials were not configured); `npm run check:overflow -- --stress` — **40/40 passed**, including Meeting detail; backend `python -m pytest -q` — **213 passed** (212 baseline + 1 rate-limit regression test).
 
 ### Release preparation
-- [x] Document manual hosting requirements after checking persistence and scheduler process-count requirements.
-  - Manual backend/frontend deployment instructions are in README.
-  - A single backend replica is required; SQLite and the in-process reminder poller are not horizontally scalable.
-- [x] Configure backend secrets securely; keep credentials in backend environment settings, excluded by Git and never copied into frontend assets.
-- [x] Document SQLite persistence limits and complete the README/demo materials.
-- [~] Verify deployed health and the complete user journey after the user deploys.
-  - Local backend health, reminders, and digest endpoints pass.
-  - Existing 51 backend tests and frontend build/lint cover the application journey with mocks.
+- [x] Add a single-service Docker build that serves the production frontend from FastAPI, with one Uvicorn worker, proxy-header support, a non-root runtime user, and the embedding model cached at build time.
+- [x] Validate required production authentication, Google OAuth, allowed-origin, and frontend-origin configuration; use secure production cookies and default password login to off.
+- [x] Persist SQLite through `DATABASE_PATH`, allow backups to target `BACKUP_PATH`, and create missing parent directories.
+- [x] Document Render and Railway setup, persistent storage, Google redirect URI, `/health`, backups, single-replica operation, and key rotation.
+- [~] Verify hosted health and the complete user journey after the user deploys.
+  - Local deployment contract and test verification are tracked in Phase 22.
+  - Hosted verification remains deferred until the service is deployed.
 
-**Release verification:** Local release smoke check passed for frontend HTTP, backend health, reminders, and weekly digest. Deployment itself is deferred to the user; run `scripts/release-check.ps1` against the deployed URLs after configuration.
+**Release verification:** Local smoke checks and automated tests verify the app. Deployment itself remains deferred; run `scripts/release-check.ps1` against the deployed URLs after configuration.
+
+### Phase 22 — Single-service deployment ([~] In progress)
+- [x] Serve built frontend files when `frontend/dist` exists, with SPA fallback while preserving `/api/*`, `/health`, security headers, and CSP behavior.
+- [x] Add multi-stage Docker build, `.dockerignore`, a non-root Python runtime, one Uvicorn worker, proxy-header trust, and build-time embedding-model download.
+- [x] Add `DATABASE_PATH` (default `backend/meetflow.db`), backup destination configuration, production startup validation, Secure cookies, and passwordless Google bootstrap for the first admin.
+- [x] Document production configuration names and Render/Railway deployment procedures without recording secret values.
+- [x] Add deployment regression tests for static/API behavior, production configuration, database paths, and Google-bootstrap admin login.
+- [x] Run the requested backend and frontend validation suite and record final results.
+
+**Verification:** Backend full pytest — **223 passed** (213 baseline + 10 deployment tests); frontend `test:unit` — **26 passed**; `lint`, `build`, and `scan:secrets` passed. Hosted health and user-journey verification remain deferred until deployment.
 
 ## Evaluation checklist
 - [x] Explicit owner and deadline.
@@ -546,11 +555,13 @@ Keep the current approval gate and database as the source of truth. External syn
 | 2026-11-30 | Phase 20 | Completed Reactivate across Users (`POST /api/users/{id}/reactivate`, global `require_admin`, self & last-active-admin `409` guards, revoked sessions kept dead, `google_sub`/role preserved, `user.reactivated` audit), People (`POST /api/people/{id}/reactivate`, `require_workspace_admin`, active-person `409` uniqueness check, duplicate-free future reminder resume leaving synced Trello cards & approved/synced tasks untouched, `people.reactivated` audit), Workspace members (`workspace_members.status` migration + `/deactivate` & `/reactivate` endpoints with last-owner `409`, audited, keeping Remove + re-invite), UI (`"Inactive"` badge, `"Show inactive"` filter, inline `"Reactivate"` confirm on Users, People, and Members pages), and backend/frontend tests. | `.\.venv\Scripts\python.exe -m pytest -q`: **212 passed, 0 failed**; `npm run test:unit`: **19 passed**; `npm run lint` (0 warnings, 0 errors); `npm run build` & `npm run scan:secrets` passed; `npm run check:overflow`: **43/43 passed** |
 | 2026-11-30 | Phase 20C | Completed Step 0 stress audit and fixed long-content containment & UX across frontend: fixed flex/grid `min-width: 0` / `minmax(0, 1fr)` containment and CSS responsive cascade order for sidebar/WorkspaceSwitcher/People grid/`<select>`s; added `overflow-wrap: anywhere` / `word-break: break-word` for long tokens & URLs; added ellipsis + `title` tooltips on chips, breadcrumbs, nav items, user card, and `WorkspaceSwitcher` plus 2-line title clamp in lists with full title on detail; built `CollapsibleText` + `textHelpers.js` (`Show more / Show less`, `aria-expanded`, `Show full transcript` default-collapsed transcript); added progressive `"Load more"` (`15` per step; `10` on detail) + counts on Meetings, Tasks, Decisions, Reminders, and Detail; added `--stress` fixture mode to `overflow-check.js` and `textHelpers` unit tests. | `npm run test:unit`: **20 passed**; `npm run lint` (0 warnings, 0 errors); `npm run build` & `npm run scan:secrets` passed; `npm run check:overflow`: **46/46 passed**; `npm run check:overflow -- --stress`: **40/40 passed** (zero escaped text, zero horizontal overflow, `scrollers<=1`) |
 | 2026-12-04 | Phase 21 | Finished UX consistency refinements: unified retry notice and Groq rate-limit code propagation, findings-only legacy comparison filtering, hidden empty `Possible changes`, grouped consistent findings, enforced 44px button targets, and documented Trello link fallback | Frontend: 26 unit tests passed, lint/build/secret scan passed, overflow 42/42 and stress overflow 40/40 passed; backend: 213 passed |
+| 2026-12-05 | Phase 22 | Added single-service Docker deployment, backend static frontend serving and SPA fallback, persistent `DATABASE_PATH`/backup configuration, strict production startup requirements, Google-only bootstrap admin, and Render/Railway deployment documentation | Backend: 223 passed; frontend: 26 unit tests; lint, build, and secret scan passed; hosted verification deferred |
+| 2026-12-08 | Phase 23 | Route Linux PyTorch resolution to the CPU-only wheel index while retaining PyPI resolution on Windows/macOS, refresh the uv lock, and reduce the deployment image | Linux lock selects torch `2.15.0+cpu` with no CUDA/NVIDIA packages; Docker image reported as 769 MB; embedding weights loaded during build; backend pytest: 223 passed. Build exceeded the five-minute wait cap during unpack and runtime container smoke check could not run after Docker daemon stopped |
 
 ## Current state
-**Current phase:** Phase 21 — UX consistency ([~] In progress; implementation and verification complete, final review pending)  
-**Implementation status:** Phases 0–20C are complete. Phase 21 implementation and required verification are complete. LangGraph and workflow frameworks remain excluded.  
-**Next action:** Complete final review and close Phase 21. Release verification against deployed URLs remains deferred.
+**Current phase:** Phase 23 — CPU-only deployment image ([~] In progress)
+**Implementation status:** Phases 0–22 are complete. Phase 23 implementation is complete; the image listing is under the 2 GB target and the build loaded the embedding weights. Total Docker build completion time and running the image for a runtime embedding check remain unverified. LangGraph and workflow frameworks remain excluded.
+**Next action:** Restore Docker Desktop and complete image unpack/build timing plus the runtime embedding smoke check.
 
 ## Phase 0 findings
 

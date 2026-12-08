@@ -79,12 +79,8 @@ def is_google_oauth_enabled() -> bool:
 
 
 def validate_google_startup_config() -> None:
-    """In production, refuse to start with partial Google OAuth configuration."""
-    any_google_var = any(
-        bool((os.getenv(name) or "").strip())
-        for name in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI")
-    )
-    if not is_production_environment() or not any_google_var:
+    """In production, refuse to start without complete Google OAuth configuration."""
+    if not is_production_environment():
         return
     missing = google_oauth_missing_vars()
     if missing:

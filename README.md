@@ -94,7 +94,7 @@ From `backend`, create the isolated demo database and run the app against it:
 
 ```powershell
 uv run python -m scripts.seed_demo --database .\meetflow_demo.db
-$env:DATABASE_URL = "sqlite:///./meetflow_demo.db"
+$env:DATABASE_PATH = ".\meetflow_demo.db"
 uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -110,29 +110,74 @@ The original phrase remains in `deadline_text`/`due_date_text`, while the resolv
 
 Numeric deadlines follow a **day-first (`dd-mm-yyyy`, `dd/mm/yyyy`, `dd.mm.yyyy`)** convention (matching the New meeting form), alongside ISO `yyyy-mm-dd` and month-name formats (`2 Dec 2026`, `December 2, 2026`). Yearless forms (`by 2/12`, `2nd December`) resolve using the meeting's year as `resolved` (or remain `ambiguous` if the meeting has no date), and invalid calendar dates remain `ambiguous`.
 
-## Manual deployment
+## Production deployment (single service)
 
-Deploy the backend and frontend manually on your chosen hosting platforms. Configure the backend environment variables through the platform's secret/environment settings; never put Groq or Trello credentials in frontend build variables or source files.
+The root `Dockerfile` builds the frontend and runs it from the FastAPI service.
+The backend serves `frontend/dist`, including SPA route fallback; `/api/*` and
+`/health` remain backend endpoints. The image pre-downloads the local
+`all-MiniLM-L6-v2` embedding model and runs Uvicorn as a non-root user with one
+worker. Keep one service replica: SQLite and the in-process reminder poller are
+not safe for horizontally scaled instances.
 
-Backend start command:
+The backend lock resolves PyTorch from the CPU-only index on Linux, avoiding
+CUDA/NVIDIA wheels in the container. Windows and macOS development continue
+using the standard PyPI PyTorch packages; `sentence-transformers` and the
+`all-MiniLM-L6-v2` embedding workflow are unchanged.
+
+Configure these environment-variable **names** in the hosting platform; keep
+credentials out of frontend build variables and source files:
+
+- Required: `ENVIRONMENT`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_ORIGINS`,
+  `FRONTEND_URL`, and `BOOTSTRAP_ADMIN_EMAIL`.
+- Optional integrations: `GROQ_API_KEY`, `GROQ_MODEL`, `TRELLO_API_KEY`,
+  `TRELLO_TOKEN`, `SLACK_WEBHOOK_URL`, and `SLACK_BOT_TOKEN`.
+- Persistent storage and backup: `DATABASE_PATH` and `BACKUP_PATH`.
+- `ALLOW_PASSWORD_LOGIN` defaults to false in production. Do not enable
+  `AUTH_DISABLED`. When Google OAuth is configured, the first admin can be
+  bootstrapped with `BOOTSTRAP_ADMIN_EMAIL` without setting
+  `BOOTSTRAP_ADMIN_PASSWORD`.
+
+### Render
+
+1. Create a Web Service from the repository and select Docker as the runtime.
+2. Attach a persistent disk mounted at `/data`; set `DATABASE_PATH` to the
+   database file on that disk. Keep the service at one instance.
+3. Configure the required environment-variable names above in the service's
+   Environment settings. Use `https://<domain>/api/auth/google/callback` as
+   the Authorized redirect URI in Google Cloud Console and for
+   `GOOGLE_REDIRECT_URI`.
+4. Set the health check path to `/health`, deploy, and verify Google login and
+   the meeting workflow.
+
+### Railway
+
+1. Create a service from the repository and deploy it using the root Dockerfile.
+2. Attach a Railway volume mounted at `/data`; set `DATABASE_PATH` to the
+   database file on that volume. Keep one service replica.
+3. Configure the required environment-variable names above. Register
+   `https://<domain>/api/auth/google/callback` as the Google Console
+   Authorized redirect URI and use it for `GOOGLE_REDIRECT_URI`.
+4. Configure `/health` as the health check path, deploy, and verify Google
+   login and the meeting workflow.
+
+Use the platform's persistent-volume snapshots or run the backup utility
+against the mounted database. `BACKUP_PATH` selects the output directory for
+the utility; it creates the directory if needed. Keep backups off the service's
+ephemeral filesystem and periodically test a restore:
 
 ```powershell
-cd backend
-uv sync --frozen
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+python .\scripts\backup_sqlite.py
 ```
 
-Build the frontend with `npm ci` and `npm run build` in `frontend`. Serve `frontend/dist` as a single-page application and configure the host/reverse proxy to route `/api/*` and `/health` to the backend. Set `ALLOWED_ORIGINS` to the exact frontend origin(s) (wildcards `*` are rejected).
+The hosting platform must trust its proxy's `X-Forwarded-Proto` header so
+HTTPS redirects and Secure cookies work correctly. The container enables
+Uvicorn proxy-header handling for the platform proxy.
 
-Set `DATABASE_URL` to a persistent SQLite path on storage that survives deploys and restarts. SQLite and the in-process reminder poller require a single backend instance; do not horizontally scale the backend. For higher availability or multiple replicas, migrate to a managed database and external durable scheduler first.
-
-Create a consistent local SQLite backup:
-
-```powershell
-python .\scripts\backup_sqlite.py --database .\backend\meetflow.db
-```
-
-Use the platform's persistent volume and backup facilities for a hosted database file. Test restoring a backup before relying on it.
+Rotate `SESSION_SECRET` and provider credentials through the platform's
+environment settings when required, then restart/redeploy the service. Never
+include secret values in deployment documentation, build arguments, or
+frontend assets.
 
 Run a local release smoke check against the active frontend and backend:
 
@@ -152,7 +197,7 @@ Analysis and comparison requests are synchronous in this MVP. The UI shows the a
 - **Headers & built-frontend CSP:** Responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Strict-Transport-Security` when `ENVIRONMENT=production`. Production builds inject a conservative `<meta http-equiv="Content-Security-Policy">` into `frontend/dist/index.html`.
 - **Generic JSON errors & secret isolation:** Unhandled exceptions return `{"detail": "An internal error occurred."}` with no stack traces or file paths. Groq, Trello, Slack, and admin secrets live strictly in `backend/.env` and are redacted from errors and logs (`npm run scan:secrets` checks the built bundle).
 - **Injection & approval boundaries:** React auto-escapes rendered text (`dangerouslySetInnerHTML`/`innerHTML` are disallowed), SQLite queries use bound parameters, and transcripts are isolated as untrusted input—no model response can approve tasks or trigger external syncs.
-- **SQLite placement & backups:** Store the SQLite database outside any web-served directory (e.g. `DATABASE_URL=sqlite:///../data/meetflow.db` in production). Create offline snapshots with `python .\scripts\backup_sqlite.py` or download a consistent online backup via `GET /api/admin/backup` with header `X-Admin-Secret: <ADMIN_SECRET>` (disabled with `503` when `ADMIN_SECRET` is unset).
+- **SQLite placement & backups:** Set `DATABASE_PATH` to storage outside any web-served directory in production. Create offline snapshots with `python .\scripts\backup_sqlite.py` or download a consistent online backup via `GET /api/admin/backup` with header `X-Admin-Secret: <ADMIN_SECRET>` (disabled with `503` when `ADMIN_SECRET` is unset).
 
 ### Role matrix
 | Role | Access |

@@ -58,6 +58,25 @@ def is_production_environment() -> bool:
     return env == "production"
 
 
+def validate_production_deployment_config() -> None:
+    if not is_production_environment():
+        return
+
+    missing = [
+        name
+        for name in ("ALLOWED_ORIGINS", "FRONTEND_URL")
+        if not (os.getenv(name) or "").strip()
+    ]
+    if not parse_allowed_origins():
+        missing.append("ALLOWED_ORIGINS")
+    if missing:
+        names = ", ".join(dict.fromkeys(missing))
+        raise RuntimeError(
+            "Refusing to start in production without required configuration: "
+            f"{names}."
+        )
+
+
 def max_body_bytes_from_env() -> int:
     raw = os.getenv("MAX_BODY_BYTES", "").strip()
     if raw.isdigit() and int(raw) > 0:
