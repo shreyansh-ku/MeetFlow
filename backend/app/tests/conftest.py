@@ -32,6 +32,7 @@ def _isolate_auth_env(monkeypatch):
         "DATABASE_PATH",
         "DATABASE_URL",
         "BACKUP_PATH",
+        "DEMO_SEED",
     ):
         monkeypatch.delenv(var, raising=False)
 

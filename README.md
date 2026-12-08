@@ -1,3 +1,9 @@
+---
+title: MeetFlow
+sdk: docker
+app_port: 7860
+---
+
 # MeetFlow
 
 MeetFlow turns meeting transcripts into reviewable decisions and action items.
@@ -178,6 +184,28 @@ Rotate `SESSION_SECRET` and provider credentials through the platform's
 environment settings when required, then restart/redeploy the service. Never
 include secret values in deployment documentation, build arguments, or
 frontend assets.
+
+### Hugging Face Spaces
+
+1. Create a Space with the Docker SDK and connect or push this repository. The
+   root README metadata configures the app port as `7860`; the container also
+   honors the platform-provided `PORT`.
+2. Add persistent storage mounted at `/data` if the Space needs to preserve
+   SQLite across restarts. When `/data` is writable, the container defaults
+   `DATABASE_PATH` to `/data/meetflow.db`; otherwise it falls back to
+   `/tmp/meetflow.db`, which is ephemeral. Set `DATABASE_PATH` explicitly only
+   when you need a different location.
+3. Configure the production environment variable names listed above using the
+   Space's Variables and Secrets settings. Set `GOOGLE_REDIRECT_URI` and the
+   Google Console Authorized redirect URI to
+   `https://<space-domain>/api/auth/google/callback`. Configure
+   `ALLOWED_ORIGINS` and `FRONTEND_URL` for the Space's HTTPS origin.
+4. Optionally set `DEMO_SEED` to `true` to add the offline demo meetings on
+   startup only when the database contains no meetings. Leave it unset to keep
+   the Space empty. The seed uses the default workspace and makes no provider
+   calls.
+5. Confirm the Space health check at `/health`. Keep a single Space replica:
+   SQLite and the in-process reminder poller are not horizontally scalable.
 
 Run a local release smoke check against the active frontend and backend:
 

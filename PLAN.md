@@ -557,11 +557,12 @@ Keep the current approval gate and database as the source of truth. External syn
 | 2026-12-04 | Phase 21 | Finished UX consistency refinements: unified retry notice and Groq rate-limit code propagation, findings-only legacy comparison filtering, hidden empty `Possible changes`, grouped consistent findings, enforced 44px button targets, and documented Trello link fallback | Frontend: 26 unit tests passed, lint/build/secret scan passed, overflow 42/42 and stress overflow 40/40 passed; backend: 213 passed |
 | 2026-12-05 | Phase 22 | Added single-service Docker deployment, backend static frontend serving and SPA fallback, persistent `DATABASE_PATH`/backup configuration, strict production startup requirements, Google-only bootstrap admin, and Render/Railway deployment documentation | Backend: 223 passed; frontend: 26 unit tests; lint, build, and secret scan passed; hosted verification deferred |
 | 2026-12-08 | Phase 23 | Route Linux PyTorch resolution to the CPU-only wheel index while retaining PyPI resolution on Windows/macOS, refresh the uv lock, and reduce the deployment image | Linux lock selects torch `2.15.0+cpu` with no CUDA/NVIDIA packages; Docker image reported as 769 MB; embedding weights loaded during build; backend pytest: 223 passed. Build exceeded the five-minute wait cap during unpack and runtime container smoke check could not run after Docker daemon stopped |
+| 2026-12-09 | Phase 24 | Configure the single-service Docker app for Hugging Face Spaces on port 7860, use uid 1000 and a writable-disk-aware SQLite default, add opt-in demo seeding for empty databases, and document Spaces setup | Backend full pytest: **225 passed** (223 baseline + 2 Spaces startup-seed regressions) |
 
 ## Current state
-**Current phase:** Phase 23 — CPU-only deployment image ([~] In progress)
-**Implementation status:** Phases 0–22 are complete. Phase 23 implementation is complete; the image listing is under the 2 GB target and the build loaded the embedding weights. Total Docker build completion time and running the image for a runtime embedding check remain unverified. LangGraph and workflow frameworks remain excluded.
-**Next action:** Restore Docker Desktop and complete image unpack/build timing plus the runtime embedding smoke check.
+**Current phase:** Phase 24 — Hugging Face Spaces deployment ([~] In progress; local implementation and verification complete)
+**Implementation status:** Phases 0–22 are complete. Phase 23's CPU-only Linux resolution is implemented, but total Docker build completion and runtime model smoke check remain unverified. Phase 24 configures the Spaces Docker runtime, adds optional empty-database demo seeding, and documents deployment. LangGraph and workflow frameworks remain excluded.
+**Next action:** Complete the pending Docker runtime checks, then publish the Space and verify hosted health and Google login.
 
 ## Phase 0 findings
 

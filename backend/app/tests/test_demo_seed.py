@@ -1,6 +1,8 @@
 import pytest
+from fastapi.testclient import TestClient
 
 from app.db.database import SQLiteDatabase
+from app.main import create_app
 from scripts.seed_demo import DEMO_PROJECT_ID, seed_demo_database
 
 
@@ -71,3 +73,56 @@ def test_demo_seed_refuses_non_demo_database_without_explicit_flag(tmp_path):
     assert first_conflicts == second_conflicts == 1
     assert meeting_count == 4
     assert preserved == "Existing user data"
+
+
+def test_demo_seed_is_opt_in_and_only_runs_for_empty_startup_database(
+    tmp_path,
+    monkeypatch,
+):
+    database_path = tmp_path / "spaces-demo.db"
+    monkeypatch.delenv("DEMO_SEED", raising=False)
+
+    with TestClient(create_app(database_path)) as client:
+        assert client.get("/health").status_code == 200
+    with SQLiteDatabase(database_path).connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM meetings").fetchone()[0] == 0
+
+    monkeypatch.setenv("DEMO_SEED", "true")
+    with TestClient(create_app(database_path)) as client:
+        assert client.get("/health").status_code == 200
+    with SQLiteDatabase(database_path).connect() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM meetings").fetchone()[0] == 3
+        assert connection.execute(
+            "SELECT COUNT(*) FROM workspaces WHERE name = 'Default workspace'"
+        ).fetchone()[0] == 1
+
+
+def test_demo_seed_does_not_modify_nonempty_startup_database(
+    tmp_path,
+    monkeypatch,
+):
+    database_path = tmp_path / "spaces-existing.db"
+    database = SQLiteDatabase(database_path)
+    database.initialize()
+    with database.connect() as connection:
+        connection.execute(
+            """
+            INSERT INTO meetings (
+                id, title, transcript, analysis_status, created_at
+            ) VALUES ('existing', 'Existing meeting', 'Transcript',
+                      'not_started', '2026-12-09T00:00:00+00:00')
+            """
+        )
+        connection.commit()
+
+    monkeypatch.setenv("DEMO_SEED", "true")
+    with TestClient(create_app(database_path)) as client:
+        assert client.get("/health").status_code == 200
+    with database.connect() as connection:
+        rows = connection.execute(
+            "SELECT id, title FROM meetings"
+        ).fetchall()
+
+    assert [(row["id"], row["title"]) for row in rows] == [
+        ("existing", "Existing meeting")
+    ]

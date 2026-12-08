@@ -109,6 +109,17 @@ def create_app(
             bootstrap_first_admin(conn)
             migrate_trello_member_ids_to_roster(conn)
             conn.commit()
+            has_meetings = conn.execute(
+                "SELECT EXISTS(SELECT 1 FROM meetings)"
+            ).fetchone()[0]
+        if (
+            not has_meetings
+            and (os.getenv("DEMO_SEED") or "").strip().lower()
+            in {"1", "true", "yes", "on"}
+        ):
+            from scripts.seed_demo import seed_demo_database
+
+            seed_demo_database(database.path, allow_existing=True)
         backfill_proposed_tasks(database)
         backfill_decisions(database, application.state.decision_embedder)
         backfill_task_decision_links(database)
